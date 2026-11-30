@@ -8,6 +8,7 @@ This directory contains system and architecture documentation including diagrams
 - [accessibility-guide.md](./accessibility-guide.md) : A guide on getting started with accessibility testing tools and TDP-relevant resources.
 - [diagrams/](./diagrams) : contains diagram files used in the markdown files below.
 - [images/](./images) : contains images used in the markdown files below.
+- [High-Level-Database-Documentation.md](./High-Level-Database-Documentation.md) : Database and object storage overview, including the program participation model diagram.
 - [TDP-environments-README.md](./TDP-environments-README.md) : Provides an architecture-level view of our cloud environments.
 - [Zap-Scan-HTML-Report.md](./Zap-Scan-HTML-Report.md) : Provides a summary of how OWASP's ZAP tool is leveraged in our project.
 - [buildpack-changelog.md](./buildpack-changelog.md) : A running log of updates to our Cloud.gov buildpacks in use.
