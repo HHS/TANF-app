@@ -58,37 +58,34 @@ Before writing or modifying a test, select the **lowest, fastest test layer** ca
 ### A. Direct Serializer / Validator Unit Test (No HTTP Overhead)
 ```python
 import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
 from tdpservice.data_files.serializers import DataFileSerializer
 
 
 @pytest.mark.django_db
 @pytest.mark.parametrize(
-    "quarter,year,is_valid",
+    "quarter,is_valid",
     [
-        ("Q1", 2024, True),
-        ("Q4", 2020, False),
+        ("Q1", True),
+        ("Q5", False),
     ],
 )
 def test_datafile_serializer_quarter_validation(
-    data_analyst, stt, mocker, quarter, year, is_valid
+    data_analyst, stt, quarter, is_valid
 ):
     """Validate DataFileSerializer rules directly without HTTP upload overhead."""
     data_analyst.stt = stt
     data_analyst.save(update_fields=["stt"])
 
-    mocker.patch(
-        "tdpservice.security.clients.ClamAVClient.scan_file", return_value=True
-    )
-
     serializer = DataFileSerializer(
         data={
+            "file": SimpleUploadedFile("TANF_T1.txt", b"file content"),
             "original_filename": "TANF_T1.txt",
             "quarter": quarter,
-            "year": year,
+            "year": 2024,
             "section": "Active Case Data",
-            "program_type": "TAN",
+            "ssp": False,
             "stt": stt.id,
-            "user": data_analyst.id,
         },
         context={"user": data_analyst},
     )
