@@ -113,7 +113,6 @@ Cypress.Commands.add('adminLogin', (username) =>
   cy.session(
     getSessionId('adminLogin', username),
     () => {
-      cy.visit('/')
       cy.request({
         method: 'GET',
         url: `${Cypress.env('apiUrl')}/login/cypress`,

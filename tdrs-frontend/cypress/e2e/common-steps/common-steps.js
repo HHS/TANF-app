@@ -124,7 +124,6 @@ const setAccountStatus = (actor, status) => {
   }
 
   cy.adminLogin(adminUsername)
-  cy.visit('/')
 
   cy.request({
     method: 'GET',
