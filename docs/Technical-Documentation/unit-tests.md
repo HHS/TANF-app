@@ -65,7 +65,7 @@ task admin-test
 ```
 
 ## Frontend Accessibility Tests (`Pa11y` & `cypress-axe`)
-* `pa11y-ci` navigates to application routes with `REACT_APP_PA11Y_TEST=true` (configured in `tdrs-frontend/.pa11yci.json`) and runs automated WCAG 2.1 AA accessibility checks, storing screenshots as CircleCI artifacts.
+* `yarn test:accessibility` starts the app with `REACT_APP_PA11Y_TEST=true`, then runs `pa11y-ci` against the routes in `tdrs-frontend/.pa11yci.json`. The configuration specifies `WCAG2AA` (WCAG 2.0 AA), and screenshots are stored as CircleCI artifacts.
 * `cypress-axe` (`tdrs-frontend/cypress/e2e/common-steps/a11y.js`) audits authenticated UI states during E2E runs.
 
 ```bash
