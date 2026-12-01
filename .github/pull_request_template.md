@@ -7,7 +7,7 @@ _List the steps and `Taskfile.yml` commands to test the PR (e.g., `task backend-
 These steps are generic, please adjust as necessary.
 ```
 task backend-up
-task frontend-up
+cd tdrs-frontend && docker compose up -d --build
 ```
 
 1. Open http://localhost:3000/ and sign in.
