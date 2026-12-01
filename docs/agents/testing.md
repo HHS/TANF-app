@@ -322,7 +322,7 @@ describe('actions/featureFlags', () => {
     await store.dispatch(fetchFeatureFlags())
 
     const actions = store.getActions()
-    expect(actions[0].type).toBe(SET_FEATURE_FLAGS)
+    expect(actions[1].type).toBe(SET_FEATURE_FLAGS)
   })
 })
 ```
