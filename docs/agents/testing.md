@@ -386,7 +386,6 @@ When(
 
     cy.get('#reportingYears').select(year)
     cy.get('#quarter').select(quarter)
-    cy.contains('button', 'Search').click()
 
     cy.wait('@getDataFiles', { timeout: 30000 })
   }
