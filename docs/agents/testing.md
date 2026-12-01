@@ -151,7 +151,7 @@ class TestDataFileLogsEndpoint:
 ### C. Mocking External Boundaries in `pytest` (`mocker.patch` Reference)
 ```python
 # 1. Celery task dispatch (prevent synchronous/broker task execution in view tests)
-parse_task_mock = mocker.patch("tdpservice.data_files.views.parser_task.parse.delay")
+parse_task_mock = mocker.patch("tdpservice.data_files.views.parser_task.queue_parse")
 
 # 2. S3 File Handler upload/download
 s3_download_mock = mocker.patch(
