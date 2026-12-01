@@ -220,13 +220,13 @@ describe('MyComponent', () => {
       user: {
         id: 1,
         email: 'analyst@example.com',
-        roles: [{ name: 'Data Analyst' }],
+        roles: [{ name: 'Data Analyst', permissions: [] }],
         stt: { id: 6, type: 'state', code: 'CA', name: 'California' },
         account_approval_status: 'Approved',
       },
     },
     featureFlags: {
-      flags: {},
+      flags: [],
       loading: false,
     },
   }
