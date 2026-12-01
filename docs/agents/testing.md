@@ -169,7 +169,7 @@ clamav_mock = mocker.patch(
 
 # 4. Keycloak Admin Sync (prevent signal-triggered HTTP calls when testing Keycloak sync)
 kc_sync_mock = mocker.patch(
-    "tdpservice.users.keycloak_sync.KeycloakSyncClient"
+    "tdpservice.users.keycloak_client.KeycloakSyncClient"
 )
 ```
 
