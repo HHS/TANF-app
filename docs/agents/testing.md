@@ -81,6 +81,7 @@ def test_datafile_serializer_quarter_validation(
         data={
             "file": SimpleUploadedFile("TANF_T1.txt", b"file content"),
             "original_filename": "TANF_T1.txt",
+            "slug": "tanf-t1-slug",
             "quarter": quarter,
             "year": 2024,
             "section": "Active Case Data",
