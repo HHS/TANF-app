@@ -175,8 +175,12 @@ kc_sync_mock = mocker.patch(
 
 ### D. Factory Performance Rule: Reuse `user` and `stt` Fixtures
 ```python
-# GOOD: Reuses existing user and stt fixtures (1 user created instead of 10)
-files = DataFileFactory.create_batch(10, user=data_analyst, stt=stt)
+import factory
+
+# GOOD: Reuse fixtures and vary the version to keep each file's key unique.
+files = DataFileFactory.create_batch(
+    10, user=data_analyst, stt=stt, version=factory.Sequence(lambda n: n + 1)
+)
 
 # BAD: Creates 10 separate users (10 password hashes) and 10 STTs
 files = DataFileFactory.create_batch(10)
