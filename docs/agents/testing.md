@@ -359,11 +359,10 @@ global.FileReader = jest.fn().mockImplementation(() => ({
 
 ```gherkin
 Feature: Data File Submission Journey
-  Scenario: Data Analyst uploads a valid TANF file and views parsed summary
-    Given 'Data Analyst' logs in
-    When the user selects STT 'Arkansas', Fiscal Year '2023', and Quarter 'Q1'
-    And the user uploads 'small_correct_file.txt' to 'Active Case Data'
-    Then the submission history table shows status 'Accepted' for 'Active Case Data'
+  Scenario: Data Analyst uploads a valid TANF aggregate file and views its result
+    Given 'Data Analyst Tim' logs in
+    When Data Analyst Tim submits a valid TANF aggregate file through the UI
+    Then Data Analyst Tim sees the TANF aggregate submission finish as Accepted
 ```
 
 ### B. Step Implementation & Network Synchronization Pattern (`.js`)
