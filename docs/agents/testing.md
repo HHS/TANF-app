@@ -159,9 +159,12 @@ s3_download_mock = mocker.patch(
     return_value=io.BytesIO(b"file bytes"),
 )
 
-# 3. ClamAV virus scan (globally mocked in conftest.py, or explicitly per test)
-clamav_mock = mocker.patch.object(
-    ClamAVClient, "scan_file", return_value=True
+# 3. ClamAV virus scan (patch explicitly in tests that enable scanning)
+from tdpservice.security.models import ClamAVFileScan
+
+clamav_mock = mocker.patch(
+    "tdpservice.data_files.views.ClamAVClient.scan_file",
+    return_value=ClamAVFileScan.Result.CLEAN,
 )
 
 # 4. Keycloak Admin Sync (prevent signal-triggered HTTP calls when testing Keycloak sync)
