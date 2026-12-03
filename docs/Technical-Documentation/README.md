@@ -8,6 +8,7 @@ This directory contains system and architecture documentation including diagrams
 - [accessibility-guide.md](./accessibility-guide.md) : A guide on getting started with accessibility testing tools and TDP-relevant resources.
 - [diagrams/](./diagrams) : contains diagram files used in the markdown files below.
 - [images/](./images) : contains images used in the markdown files below.
+- [High-Level-Database-Documentation.md](./High-Level-Database-Documentation.md) : Database and object storage overview, including the program participation model diagram.
 - [TDP-environments-README.md](./TDP-environments-README.md) : Provides an architecture-level view of our cloud environments.
 - [Zap-Scan-HTML-Report.md](./Zap-Scan-HTML-Report.md) : Provides a summary of how OWASP's ZAP tool is leveraged in our project.
 - [buildpack-changelog.md](./buildpack-changelog.md) : A running log of updates to our Cloud.gov buildpacks in use.
@@ -23,5 +24,6 @@ This directory contains system and architecture documentation including diagrams
 - [jwt-key-rotation.md](./jwt-key-rotation.md) : Describes the process for rotating JWT keys in Login.gov.
 - [openid-connect.md](./openid-connect.md) : Provides an architecture-level view of the OpenID Connect prototocol.
 - [remote-development.md](./remote-development.md) : A guide on doing live remote development in Cloud.gov.
+- [redis-cache-resilience.md](./redis-cache-resilience.md) : Redis timeout, fallback, throttling, and release validation policies.
 - [unit-tests.md](./unit-tests.md) : Outlines our unit testing frameworks and how to run these manually.
 - [user_role_management.md](./user_role_management.md) : Provides an overview of our user management in Django Administrator Console.
