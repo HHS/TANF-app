@@ -28,6 +28,29 @@ scrape_configs:
           service: "prometheus"
           env: "production"
 
+  - job_name: knowledge-center
+    scrape_interval: 30s
+    scrape_timeout: 15s
+    metrics_path: /probe
+    file_sd_configs:
+      - files: [knowledge-center-targets.yml]
+    relabel_configs:
+      - source_labels: [enabled]
+        regex: 'true'
+        action: keep
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - source_labels: [probe_module]
+        target_label: __param_module
+      - target_label: __address__
+        replacement: knowledge-center-probe.apps.internal:8080
+      - target_label: service
+        replacement: knowledge-center
+      - action: labeldrop
+        regex: 'enabled|probe_module'
+
   - job_name: "tdp-backend-test"
     metrics_path: "/prometheus/metrics"
     static_configs:
