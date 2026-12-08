@@ -1,0 +1,26 @@
+modules:
+  knowledge_center_https:
+    prober: http
+    timeout: 10s
+    http:
+      preferred_ip_protocol: ip4
+      body_size_limit: 1MB
+      fail_if_not_ssl: true
+      follow_redirects: true
+      fail_if_body_not_matches_regexp:
+        - '<title>[^<]*Knowledge Center Home</title>'
+
+  knowledge_center_https_basic_auth:
+    prober: http
+    timeout: 10s
+    http:
+      preferred_ip_protocol: ip4
+      body_size_limit: 1MB
+      fail_if_not_ssl: true
+      # Use the final URL so the frontend credentials stay on their intended host.
+      follow_redirects: false
+      basic_auth:
+        username_file: frontend-basic-auth-username
+        password_file: frontend-basic-auth-password
+      fail_if_body_not_matches_regexp:
+        - '<title>[^<]*Knowledge Center Home</title>'

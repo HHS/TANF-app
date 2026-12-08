@@ -1,0 +1,44 @@
+- targets: [https://tdp-project-updates.app.cloud.gov/knowledge-center/]
+  labels:
+    env: production
+    route: legacy
+    probe_module: knowledge_center_https
+    enabled: 'true'
+
+# Enable each /help check after that frontend serves the Knowledge Center.
+- targets: [https://tanfdata.acf.hhs.gov/help/knowledge-center/]
+  labels:
+    env: production
+    route: help
+    probe_module: knowledge_center_https
+    enabled: 'false'
+- targets: [https://staging.tanfdata.acf.hhs.gov/help/knowledge-center/]
+  labels:
+    env: staging
+    route: help
+    probe_module: knowledge_center_https_basic_auth
+    enabled: 'false'
+- targets: [https://develop.tanfdata.acf.hhs.gov/help/knowledge-center/]
+  labels:
+    env: develop
+    route: help
+    probe_module: knowledge_center_https_basic_auth
+    enabled: 'false'
+- targets: [https://test.tanfdata.acf.hhs.gov/help/knowledge-center/]
+  labels:
+    env: test
+    route: help
+    probe_module: knowledge_center_https_basic_auth
+    enabled: 'false'
+- targets: [https://qasp.tanfdata.acf.hhs.gov/help/knowledge-center/]
+  labels:
+    env: qasp
+    route: help
+    probe_module: knowledge_center_https_basic_auth
+    enabled: 'false'
+- targets: [https://a11y.tanfdata.acf.hhs.gov/help/knowledge-center/]
+  labels:
+    env: a11y
+    route: help
+    probe_module: knowledge_center_https_basic_auth
+    enabled: 'false'

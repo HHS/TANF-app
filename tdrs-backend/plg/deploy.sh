@@ -82,10 +82,18 @@ deploy_mimir() {
     popd
 }
 
+deploy_knowledge_center_probe() {
+    pushd blackbox-exporter
+    cf push --no-route -f manifest.yml -t 180 --strategy rolling
+    cf map-route knowledge-center-probe apps.internal --hostname knowledge-center-probe
+    popd
+}
+
 deploy_prometheus() {
     pushd prometheus
     cf push --no-route -f manifest.yml -t 180  --strategy rolling
     cf map-route prometheus apps.internal --hostname prometheus
+    cf add-network-policy prometheus knowledge-center-probe --protocol tcp --port 8080
     popd
 }
 
@@ -254,6 +262,7 @@ if [ "$DB_SERVICE_NAME" == "" ]; then
 fi
 if [ "$DEPLOY" == "plg" ]; then
     deploy_mimir
+    deploy_knowledge_center_probe
     deploy_prometheus
     deploy_loki
     deploy_tempo

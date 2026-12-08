@@ -67,13 +67,24 @@ groups:
   - name: app.alerts
     rules:
     - alert: UpTime
-      expr: avg_over_time(up[1d]) < 0.95
+      expr: avg_over_time(up{job!="knowledge-center"}[1d]) < 0.95
       for: 30m
       labels:
         severity: WARNING
       annotations:
           summary: "The {{ $labels.job }} service has a uptime warning."
           description: "The {{ $labels.job }} service in the {{ $labels.env }} environment is not maintaining 95% uptime."
+  - name: knowledge-center.alerts
+    interval: 30s
+    rules:
+      - alert: KnowledgeCenterCheckFailed
+        expr: probe_success{job="knowledge-center"} == 0 or up{job="knowledge-center"} == 0
+        for: 2m
+        labels:
+          severity: WARNING
+        annotations:
+          summary: "Knowledge Center check failed in {{ $labels.env }}."
+          description: "The Knowledge Center {{ $labels.route }} check for {{ $labels.instance }} has failed for at least 2 minutes in {{ $labels.env }}."
   - name: celery.alerts
     rules:
       - alert: CeleryTaskHighFailRate
