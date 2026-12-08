@@ -290,6 +290,7 @@ describe('MyComponent', () => {
         expect.any(FormData)
       )
     })
+    expect(await screen.findByText(/TANF_T1\.txt/i)).toBeInTheDocument()
   })
 })
 ```

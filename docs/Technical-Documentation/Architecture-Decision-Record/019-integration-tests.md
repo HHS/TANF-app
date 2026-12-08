@@ -13,7 +13,7 @@ Deployments are slow and require a lot of manual testing; this can cause quite a
 ### Agile testing quadrants
 
 Resources
-* [Testing Quadrants](https://www.exampler.com/old-blog/2003/08/22/#agile-testing-project-2)
+* [Testing Quadrants](http://www.exampler.com/old-blog/2003/08/22/#agile-testing-project-2)
 * [Using the Agile Testing Quadrants](https://lisacrispin.com/2011/11/08/using-the-agile-testing-quadrants/)
 
 The Agile Testing Quadrants is a useful way to explore how different types of tests can be used to help achieve different testing goals. In Brian Marick's original post, tests are described as being either **business facing** or **technology facing**.
@@ -34,7 +34,7 @@ Both business-facing and technology-facing tests can be described as having one 
 
 We can consider these ideas as a matrix. The following example from Lisa Crispin shows the quadrants and examples of types of tests applying to each
 
-![Quadrants and test types](https://www.exampler.com/testing-com/blog/agile/test-matrix.jpg)
+![Quadrants and test types](http://www.exampler.com/testing-com/blog/agile/test-matrix.jpg)
 
 Tests in the left half of the quadrant are generally valuable to automate - they consider "known" paths for the system and expected behaviors/results. We can codify these and run them every time a change is made to the system in order to give us confidence in releases.
 

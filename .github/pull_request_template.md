@@ -44,7 +44,7 @@ Checklist of ACs:
 
 + [ ] Are backend code style checks passing on CircleCI (`task backend-lint`)?
 + [ ] Are frontend code style checks passing on CircleCI (`task frontend-lint`)?
-+ [ ] Are Go parser / Admin style checks passing (if applicable: `task parser:lint`)?
++ [ ] Are Go parser / Admin style checks passing (if applicable: `task parser:lint`, `cd tdp-admin && yarn lint`)?
 + [ ] Are code maintainability principles being followed?
 
 ### [Deliverable 4: Accessible](https://github.com/raft-tech/TANF-app/blob/develop/docs/How-We-Work/our-priorities-values-expectations.md#Deliverable-4-Accessibility)

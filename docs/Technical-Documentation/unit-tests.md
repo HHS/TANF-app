@@ -58,7 +58,7 @@ cd tdrs-frontend && yarn test
 ```
 
 ## Admin Console Unit Tests (`Vitest`)
-* `tdrs-admin` unit tests use Vitest and run in Docker via Taskfile:
+* `tdp-admin` unit tests use Vitest and run in Docker via Taskfile:
 
 ```bash
 task admin-test
