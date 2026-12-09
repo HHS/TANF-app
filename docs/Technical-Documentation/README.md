@@ -25,5 +25,5 @@ This directory contains system and architecture documentation including diagrams
 - [openid-connect.md](./openid-connect.md) : Provides an architecture-level view of the OpenID Connect prototocol.
 - [remote-development.md](./remote-development.md) : A guide on doing live remote development in Cloud.gov.
 - [redis-cache-resilience.md](./redis-cache-resilience.md) : Redis timeout, fallback, throttling, and release validation policies.
-- [unit-tests.md](./unit-tests.md) : Outlines our unit testing frameworks and how to run these manually.
+- [unit-tests.md](./unit-tests.md) : Outlines our unit testing frameworks and how to run these manually (see also [Automated Testing & Layer Ownership Guide](../agents/testing.md)).
 - [user_role_management.md](./user_role_management.md) : Provides an overview of our user management in Django Administrator Console.

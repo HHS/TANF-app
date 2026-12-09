@@ -79,9 +79,9 @@ Cypress improves the end-to-end testing game a lot by providing a simple interfa
 
 ### When will tests be run?
 
-Tests should be run locally as much as possible during development to ensure changes don't unexpectedly break something else in the system. Tests should at least be run before and during the PR process, so we should add a CircleCI task to run Cypress tests along with the unit tests.
+Tests should be run locally as much as possible during development to ensure changes don't unexpectedly break something else in the system. Tests are run in CI before and during the PR process via the CircleCI `test-e2e` job alongside the unit test jobs.
 
-We should also regularly run tests in a deployed environment. In order to best simulate a production deployment, we should automatically deploy to a specific environment after merges to `develop`, after which the end-to-end tests should automaticfally be run. This would require a few more changes to our CircleCI configuration and processes.
+We also run tests against deployed environments (for example, after merges to `develop`, where end-to-end tests are automatically triggered).
 
 ### How will failures be responded to?
 
