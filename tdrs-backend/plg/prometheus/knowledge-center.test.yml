@@ -1,0 +1,47 @@
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 30s
+
+tests:
+  - name: Knowledge Center checks fire after sustained failures and resolve after recovery
+    interval: 30s
+    input_series:
+      - series: 'probe_success{job="knowledge-center",service="knowledge-center",env="production",route="legacy",instance="https://tdp-project-updates.app.cloud.gov/knowledge-center/"}'
+        values: '1 0 1 0 0 0 0 0 1'
+      - series: 'up{job="knowledge-center",service="knowledge-center",env="production",route="legacy",instance="https://tdp-project-updates.app.cloud.gov/knowledge-center/"}'
+        values: '1 1 1 1 1 1 1 1 1'
+      - series: 'probe_success{job="knowledge-center",service="knowledge-center",env="production",route="help",instance="https://tanfdata.acf.hhs.gov/help/knowledge-center/"}'
+        values: '1 1 1 1 1 1 1 1 1'
+      - series: 'up{job="knowledge-center",service="knowledge-center",env="staging",route="help",instance="https://staging.tanfdata.acf.hhs.gov/help/knowledge-center/"}'
+        values: '1 1 1 0 0 0 0 0 1'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: KnowledgeCenterCheckFailed
+      - eval_time: 3m
+        alertname: KnowledgeCenterCheckFailed
+      - eval_time: 3m30s
+        alertname: KnowledgeCenterCheckFailed
+        exp_alerts:
+          - exp_labels:
+              env: production
+              route: legacy
+              instance: https://tdp-project-updates.app.cloud.gov/knowledge-center/
+              job: knowledge-center
+              service: knowledge-center
+              severity: WARNING
+            exp_annotations:
+              summary: "Knowledge Center check failed in production."
+              description: "The Knowledge Center legacy check for https://tdp-project-updates.app.cloud.gov/knowledge-center/ has failed for at least 2 minutes in production."
+          - exp_labels:
+              env: staging
+              route: help
+              instance: https://staging.tanfdata.acf.hhs.gov/help/knowledge-center/
+              job: knowledge-center
+              service: knowledge-center
+              severity: WARNING
+            exp_annotations:
+              summary: "Knowledge Center check failed in staging."
+              description: "The Knowledge Center help check for https://staging.tanfdata.acf.hhs.gov/help/knowledge-center/ has failed for at least 2 minutes in staging."
+      - eval_time: 4m
+        alertname: KnowledgeCenterCheckFailed

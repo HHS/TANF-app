@@ -12,6 +12,70 @@ Once both of the above items have been confirmed, you can target the production 
 
 The command will deploy the entire PLG stack to the production environment and setup all appropriate network policies and routes.
 
+### Knowledge Center availability
+
+The PLG deployment includes a Blackbox Exporter on the private
+`knowledge-center-probe.apps.internal` route. Prometheus probes the Knowledge
+Center home page every 30 seconds. A successful check requires a final HTTPS
+2xx response with the Knowledge Center page title. The legacy URL check follows
+the redirect after the [route handoff](../../product-updates/README.md#legacy-url-handoff).
+
+`KnowledgeCenterCheckFailed` fires after two minutes of failed checks, including
+when Prometheus cannot scrape the exporter. Alertmanager uses the existing
+`guest-ofa-tdp-alerts` Mattermost channel for production and `tdp-dev-alerts` for
+other environments. Notifications include the environment and URL. Both
+channels also receive recovery notifications. Use the existing
+`MATTERMOST_WEBHOOK_URL` and `DEV_MATTERMOST_WEBHOOK_URL` deployment secrets.
+
+#### Enable `/help` monitoring
+
+The legacy URL for the shared `tdp-project-updates` app is enabled by default.
+After each frontend deploys `/help`, verify that its `/help/knowledge-center/`
+URL serves the Knowledge Center from the probe app. Set that target's `enabled`
+label to `'true'` in
+[knowledge-center-targets.yml](prometheus/knowledge-center-targets.yml).
+
+Keep the legacy target enabled through the route handoff to verify that old
+links work. The probe app needs HTTPS egress to the configured frontend hosts,
+subject to the existing frontend allowlists.
+
+Before enabling a protected frontend, set the existing non-production Basic
+Auth credentials on `knowledge-center-probe` in `tanf-prod`. Use the same
+credentials as the frontend deployment and repeat this when they rotate.
+
+```bash
+cf set-env knowledge-center-probe FRONTEND_BASIC_AUTH_USERNAME "$FRONTEND_BASIC_AUTH_USERNAME"
+cf set-env knowledge-center-probe FRONTEND_BASIC_AUTH_PASSWORD "$FRONTEND_BASIC_AUTH_PASSWORD"
+cf restart knowledge-center-probe
+```
+
+From a Prometheus app shell, verify that the candidate URL returns
+`probe_success 1`. Use `knowledge_center_https` for the production URL.
+
+```bash
+curl -fsSG http://knowledge-center-probe.apps.internal:8080/probe \
+  --data-urlencode 'module=knowledge_center_https_basic_auth' \
+  --data-urlencode 'target=https://develop.tanfdata.acf.hhs.gov/help/knowledge-center/'
+```
+
+After enabling targets, run the PLG deployment above or roll Prometheus from
+the `prometheus` directory with `cf push --no-route -f manifest.yml -t 180 --strategy rolling`.
+Verify `probe_success{job="knowledge-center"}` for each enabled URL in Grafana's
+Prometheus data source. For a failure, compare `probe_http_status_code` and
+`up{job="knowledge-center"}` to distinguish an HTTP error from a failed scrape.
+
+Run the configuration and alert checks from `tdrs-backend/plg`.
+
+```bash
+blackbox_exporter --config.check --config.file=blackbox-exporter/blackbox.yml
+promtool check config prometheus/prometheus.yml
+promtool test rules prometheus/knowledge-center.test.yml
+amtool config routes test --config.file=alertmanager/alertmanager.yml --verify.receivers=mattermost \
+  alertname=KnowledgeCenterCheckFailed env=production severity=WARNING
+amtool config routes test --config.file=alertmanager/alertmanager.yml --verify.receivers=dev-mattermost \
+  alertname=KnowledgeCenterCheckFailed env=staging severity=WARNING
+```
+
 ## Deploying a Postgres Exporter
 Before deploying a postgres exporter, you need to acquire the AWS RDS database URI for the RDS instance in the environment you are deploying the exporter to.
 

@@ -223,7 +223,7 @@ export default async function AdminLoginPage({
                     <div className="usa-card__footer">
                       <a
                         className="usa-button"
-                        href="https://acf.gov/sites/default/files/documents/ofa/acf-199209-TANFSSP-data-report-instructions-valid-thru-2026-10.pdf"
+                        href="https://acf.gov/sites/default/files/documents/ofa/acf-199209-TANFSSP-data-report-instructions-valid-thru-2028-12.pdf"
                         target="_blank"
                         rel="noreferrer"
                       >

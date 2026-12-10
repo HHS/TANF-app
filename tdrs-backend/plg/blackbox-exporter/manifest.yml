@@ -1,0 +1,22 @@
+version: 1
+applications:
+  - name: knowledge-center-probe
+    memory: 128M
+    disk_quota: 256M
+    instances: 1
+    no-route: true
+    health-check-type: http
+    health-check-http-endpoint: /-/healthy
+    buildpacks:
+      - https://github.com/cloudfoundry/binary-buildpack
+    command: |
+      set -e
+      umask 077
+      printf '%s' "${FRONTEND_BASIC_AUTH_USERNAME:-}" > frontend-basic-auth-username
+      printf '%s' "${FRONTEND_BASIC_AUTH_PASSWORD:-}" > frontend-basic-auth-password
+
+      release=blackbox_exporter-0.29.1.linux-amd64
+      wget -O "$release.tar.gz" "https://github.com/prometheus/blackbox_exporter/releases/download/v0.29.1/$release.tar.gz"
+      printf '%s  %s\n' b82b81839e6317e84fdd367f46d7ddd3b773fa09cbe2e3d5633a59171d741e76 "$release.tar.gz" | sha256sum -c -
+      tar -xzf "$release.tar.gz"
+      exec "./$release/blackbox_exporter" --config.file=blackbox.yml --web.listen-address="0.0.0.0:${PORT:-8080}"

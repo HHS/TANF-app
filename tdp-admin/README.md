@@ -32,6 +32,8 @@ Copy `.env.example` to `.env` for Docker Compose, or `.env.local` for
 
 The login and health flows use these environment variables:
 
+- `ADMIN_AUTH_URL` (runtime server-to-server Django origin)
+- `ADMIN_AUTH_BROWSER_URL` (runtime browser auth origin)
 - `NEXT_PUBLIC_AUTH_URL`
 - `NEXT_PUBLIC_AUTH_BROWSER_URL`
 - `NEXT_PUBLIC_BACKEND_URL`
@@ -40,6 +42,11 @@ The login and health flows use these environment variables:
 - `ADMIN_API_PROXY_TOKEN`
 - `ADMIN_SESSION_COOKIE_NAME` (defaults to `admin_sessionid`)
 - `TDP_HELP_URL` (defaults to `http://localhost:3000/help/`)
+
+Cloud.gov uses the server-only `ADMIN_AUTH_URL` and `ADMIN_AUTH_BROWSER_URL`.
+They take precedence over the legacy `NEXT_PUBLIC_*` settings, which Next.js
+can inline at build time. `ADMIN_FRONTEND_ORIGIN` also supplies the public
+origin for login return URLs when Next.js runs behind the Cloud.gov router.
 
 `NEXT_PUBLIC_AUTH_URL` should point to the Django auth origin. When it is not
 set, the app derives the auth origin from `NEXT_PUBLIC_BACKEND_URL`.
@@ -92,6 +99,8 @@ Next.js proxy only forwards request context and the server-side proxy token.
 - `/api/backend-health` is a backing JSON probe for the Django auth endpoint.
   The login page shows recovery guidance when the service is unavailable,
   without exposing internal URLs or probe errors.
+- `/api/health` is the Cloud.gov liveness probe. It does not depend on Django,
+  so a backend outage does not cause Cloud.gov to restart healthy admin instances.
 - `/api/admin/*` forwards backend API requests with the Django session cookie,
   CSRF token required by mutating requests, and server-side proxy token to
   `/admin-api/v1/*`.
@@ -215,10 +224,165 @@ Manual usability/release checks (use test accounts):
    Capture dashboard, filtered list, and detail screenshots with synthetic data
    for the release digest.
 
-No database migration is required. Deploy the Django API and admin app together.
+No database migration is required. The user-account surfaces require the
+corresponding Django API endpoints before the admin app is deployed.
 
 Design context: the Mural “IA Django Admin” board prioritizes outstanding requests,
 new feedback, and failed nightly database backups. User accounts, access requests,
 change requests, feedback, and audit logs are separate surfaces. This preliminary
 release implements account reads and status totals; feedback/task integration and
 request approval workflows remain future work.
+
+## Cloud.gov deployment
+
+The admin console deploys independently through CircleCI's `admin-deployment`
+workflow. The GitHub [label trigger](../.github/workflows/deploy-admin.yml)
+starts that pipeline; CircleCI runs the checks and
+[`deploy-admin.sh`](../scripts/deploy-admin.sh). The same script runs from a
+developer workstation or CircleCI. It supports `initial` and `rolling`
+deployments; rolling deployments require capacity for an extra instance.
+
+The source package is built on Cloud.gov with the platform's `nodejs_buildpack`
+and Node 22. The small `cloudgov/package.json` wrapper installs the app with
+Yarn 4.6.0 and the immutable lockfile during the buildpack's `heroku-postbuild`
+step. This avoids depending on the buildpack's bundled Yarn version or uploading
+macOS dependencies. Next.js listens on Cloud.gov's `PORT` and `0.0.0.0`.
+The manifest allocates 2 GB of memory and bounds Yarn's download/conversion
+concurrency. The install step caps its Node heap at 512 MB, and Next.js builds
+use two workers to stay within the container's memory limit.
+`prepare-admin-deployment.sh` uploads only app source, public assets, and build
+configuration; local `.env*`, dependencies, build output, and tests are excluded.
+
+### Environment prerequisites
+
+Before the first deployment, configure the existing Django/Keycloak environment:
+
+1. Choose an admin hostname with Cloud.gov routing, DNS, and TLS configured.
+   Raft dev uses the `test` app suffix and
+   `tdp-admin-test.app.cloud.gov` in `hhs-acf-ofa / tanf-dev`.
+2. Set Django's `ADMIN_FRONTEND_BASE_URL` to that HTTPS origin and configure a
+   strong `ADMIN_API_PROXY_TOKEN`. The deployment script reuses Django's token;
+   an optional CircleCI `ADMIN_API_PROXY_TOKEN` must match it.
+   Keep `ADMIN_SESSION_COOKIE_NAME=admin_sessionid`. Restart Django after changing
+   settings. Persist the origin in the backend CI configuration too, since
+   `deploy-backend.sh` unsets settings absent from its environment.
+   The deployment script reads the existing backend token and rejects
+   mismatches before changing either app.
+3. Ensure Django allows the admin hostname in `ALLOWED_HOSTS` and trusts the
+   origin for CORS, CSRF, and OIDC redirects. Development already allows
+   `*.tanfdata.acf.hhs.gov` and `tdp-admin-test.app.cloud.gov`;
+   staging/production host allowlists must include the selected admin hostname
+   before enabling their deployments.
+4. Configure Django's `KC_TDP_ADMIN_*` settings or bind the Keycloak service.
+   Set `KC_TDP_ADMIN_CLIENT_SECRET` to the matching value on Keycloak. The bound
+   `tdp-keycloak-<environment>` service's `tdp_admin_client_secret` takes
+   precedence over the environment variable. The deployment script checks that
+   a secret is configured. Persist this secret in the backend CI configuration
+   as well, since `deploy-backend.sh` unsets absent settings. A missing or
+   mismatched secret causes `unauthorized_client` during the OIDC callback,
+   even when the login redirect and health checks succeed.
+   Register `https://<admin-host>/admin-auth/oidc/callback/` as an allowed redirect
+   URI and the admin origin as an allowed post-logout destination on the admin
+   Keycloak client. Keycloak client secrets remain on Django.
+
+The script maps the admin root route to Next.js and `/admin-auth` on the **same
+hostname** to Django, including login, callback, session check, and logout. This
+preserves Django's host-only session cookies. It maps the private backend route
+and permits only TCP port 8080 from the admin app to Django. `/admin-api` is reached
+through the server-side proxy; this script does not map it as a public route.
+
+### Test a deployment from your workstation
+
+Install CF CLI v8, `jq`, and `curl`, and log in to the intended environment.
+The script checks your existing org/space; it does not switch targets.
+
+```bash
+cf target -o hhs-acf-ofa -s tanf-dev
+python3 -m unittest discover -s scripts/tests -p 'test_admin_deployment.py'
+# After building tdp-admin with yarn build:
+node scripts/smoke-admin.mjs
+ADMIN_ROUTE_HOSTNAME=tdp-admin-test bash scripts/deploy-admin.sh rolling \
+  tdp-admin-test tdp-backend-test hhs-acf-ofa tanf-dev app.cloud.gov
+```
+
+Use `rolling` for subsequent deployments. For a shared domain, pass the domain
+as the last argument and set `ADMIN_ROUTE_HOSTNAME` separately, for example
+`ADMIN_ROUTE_HOSTNAME=tdp-admin-test` with `app.cloud.gov`. Django and Keycloak
+must be configured for that exact hostname first.
+
+Cloud.gov cannot change an existing app from the Docker lifecycle to the
+buildpack lifecycle. For the one-time transition, retain the Docker app under a
+different name and pass `PREVIOUS_ADMIN_APP_NAME` to the initial deployment:
+
+```bash
+cf rename tdp-admin-test tdp-admin-test-docker
+ADMIN_ROUTE_HOSTNAME=tdp-admin-test PREVIOUS_ADMIN_APP_NAME=tdp-admin-test-docker \
+  bash scripts/deploy-admin.sh initial tdp-admin-test tdp-backend-test \
+  hhs-acf-ofa tanf-dev app.cloud.gov
+```
+
+The script starts the replacement before removing the previous app from the
+root route. Keep the previous app for rollback until validation is complete.
+Ordinary rolling deployments retain the route declared in the manifest.
+
+The script verifies admin liveness, private backend reachability, and anonymous
+session checking through the public auth route. After deployment, also sign in
+with a test admin account, open `/dashboard` and `/users`, and log out. Verify an
+anonymous request cannot read admin data. These checks require the deployed
+Django and Keycloak configuration; unit tests alone do not verify SSO.
+
+### Deploy with CircleCI
+
+The CircleCI project uses its existing dev deployment variables:
+
+| Variable | Purpose |
+| --- | --- |
+| `CF_ORG` | `hhs-acf-ofa` |
+| `CF_USERNAME_DEV` | Cloud.gov dev deploy service-account username |
+| `CF_PASSWORD_DEV` | Cloud.gov dev deploy service-account password |
+| `ADMIN_API_PROXY_TOKEN` | Optional; defaults to the backend's configured token |
+
+GitHub only needs the existing `CIRCLE_CI_V2_TOKEN` secret. A GitHub environment
+and Cloud.gov secrets in GitHub are not required.
+
+For Raft dev, add the PR label **Deploy admin-raft**. The GitHub action starts a
+CircleCI pipeline with `run_admin_deployment=true`, `admin_target_env=test`,
+`admin_revision=<PR head SHA>`, and `triggered=true`. The `admin-deployment`
+workflow runs `secrets-check` and `test-admin` before `deploy-admin-application`.
+Admin checks include lint, unit tests, production build, type checking, runtime
+smoke checks, and deployment/CI regression tests. They also run in the existing
+full build-and-test workflows.
+
+CircleCI checks that its pipeline revision matches the requested PR commit. If
+the branch moves before the pipeline starts, deployment fails before Cloud.gov
+login; reapply the label to request the new commit. The PR branch must belong to
+the same repository. Later pushes run normal PR checks; remove and reapply the
+label when ready to deploy again.
+
+The Raft label deploys `tdp-admin-test` against `tdp-backend-test` in `tanf-dev`,
+using `tdp-admin-test.app.cloud.gov`. Deployments use the shared script's rolling
+strategy, which also handles first-time app creation. Deploy jobs are serialized
+per target through CircleCI's serial group. This workflow does not redeploy the
+backend, frontend, workers, database, or infrastructure.
+
+The pipeline also accepts `admin_target_env=a11y` or `qasp` when explicitly
+triggered through CircleCI; configure the corresponding backend/Keycloak origin
+first. The existing `Deploy with CircleCI-*` labels retain their full application
+deployment behavior and do not start this independent admin workflow.
+
+Create the label once in each repository that runs this workflow:
+
+```bash
+gh label create 'Deploy admin-raft' --color 0052CC \
+  --description 'Trigger the CircleCI admin deployment to Raft dev'
+```
+
+### Monitor and roll back
+
+Use `cf app tdp-admin-test` and `cf logs tdp-admin-test --recent` for instance
+health and logs. Monitor `/api/health` for app liveness and `/api/backend-health`
+for Django connectivity. For rollback, trigger the CircleCI admin pipeline on a
+known-good branch with the same `admin_target_env`, or check out the known-good
+commit locally and run the deployment script. This rebuilds only the admin app.
+Runtime configuration is checked against Django on every deployment; coordinate
+any incompatible API or auth changes before rolling back.

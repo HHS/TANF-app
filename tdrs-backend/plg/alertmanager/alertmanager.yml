@@ -35,6 +35,10 @@ route:
 
   # The child route trees.
   routes:
+    - matchers:
+        - alertname="KnowledgeCenterCheckFailed"
+        - env="production"
+      receiver: mattermost
     # Only alert dev team of uptime issues
     - matchers:
         - alertname=~"UpTime"

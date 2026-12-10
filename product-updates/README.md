@@ -52,6 +52,9 @@ to each frontend. Nginx uses that frontend's `FRONTEND_ROUTE` environment
 variable to redirect the original path and query string to `/help` on the same
 environment.
 
+After each frontend serves `/help/knowledge-center/`,
+[enable its availability check](../tdrs-backend/plg/README.md#enable-help-monitoring).
+
 ## Review process
 
 While the project updates site is stored in the TANF-app repo, it is not a part of the TDP application. Given that and the nature of updates involving simple HTML modifications/additions, the review process for updates to live comms should be made via the [review process](https://github.com/HHS/TANF-app/blob/main/docs/How-We-Work/our-workflow.md) for design tickets rather than dev tickets involving:

@@ -142,6 +142,8 @@ This will return a JSON response with a list of all States, Tribes and Territori
 
 Program participation is expanded metadata in this API. During the transition, the compatibility fields `ssp` and `filenames` continue to support existing upload clients and do not yet derive exclusively from `program_participations`.
 
+See the [program participation model diagram](../../../docs/Technical-Documentation/High-Level-Database-Documentation.md#program-participation-and-submitted-files) for how STTs, programs, assigned sections, and submitted files relate.
+
 **Failure to Authenticate Response**
 If the user is not authenticated, the system will return the following response:
 ```
