@@ -289,6 +289,8 @@ class Development(CloudGov):
     ALLOWED_HOSTS = [
         ".tanfdata.acf.hhs.gov",
         "tdp-admin-test.app.cloud.gov",
+        "tdp-admin-a11y.app.cloud.gov",
+        "tdp-admin-qasp.app.cloud.gov",
         ".apps.internal",
     ]
     ADMIN_FRONTEND_BASE_URL = os.getenv(

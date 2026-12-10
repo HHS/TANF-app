@@ -1,10 +1,12 @@
-"""Verify client-specific Keycloak configuration in local and hosted deployments."""
+"""Verify Keycloak and admin authentication settings for local and hosted deployments."""
 
 import json
 import os
 import subprocess
 import sys
 from pathlib import Path
+
+from django.http.request import validate_host
 
 import pytest
 
@@ -38,6 +40,7 @@ with patch('tdpservice.users.keycloak_client.KeycloakOpenIDConnection') as conne
     sync = [call.kwargs for call in connection.call_args_list]
 
 print(json.dumps({
+    'allowed_hosts': settings.ALLOWED_HOSTS,
     'django_login': django_login,
     'admin_login': admin_login,
     'oidc': [settings.OIDC_RP_CLIENT_ID, settings.OIDC_RP_CLIENT_SECRET],
@@ -63,7 +66,7 @@ def load_keycloak_settings(
     env.update(CLIENT_ENV if client_environment is None else client_environment)
     env.update(
         DJANGO_SETTINGS_MODULE=f"tdpservice.settings.{configuration}",
-        DJANGO_CONFIGURATION="Local" if configuration == "local" else "CloudGov",
+        DJANGO_CONFIGURATION="Local" if configuration == "local" else "Development",
         DJANGO_SECRET_KEY="test-settings-secret",
         DJANGO_SU_NAME="test@example.com",
         JWT_KEY="test-jwt-key",
@@ -122,6 +125,15 @@ def load_keycloak_settings(
         timeout=30,
     )
     return json.loads(result.stdout)
+
+
+def test_cloudgov_development_allows_admin_routes() -> None:
+    """Django accepts the admin routes deployed to the Cloud.gov dev space."""
+    allowed_hosts = load_keycloak_settings("cloudgov")["allowed_hosts"]
+
+    for environment in ("test", "a11y", "qasp"):
+        assert validate_host(f"tdp-admin-{environment}.app.cloud.gov", allowed_hosts)
+    assert not validate_host("tdp-admin-unknown.app.cloud.gov", allowed_hosts)
 
 
 @pytest.mark.parametrize("configuration", ["local", "cloudgov"])

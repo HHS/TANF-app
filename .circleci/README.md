@@ -16,6 +16,17 @@ This script will generate a complete config for building, testing, and deploying
 #### build-and-test
 Contains workflows, jobs, and commands for building and testing the application (`secrets-check`, `test-backend`, `test-frontend`, `test-go-parser`, `test-e2e`). For development builds, these are triggered by GitHub Actions: see [build-all](../.github/workflows/build-all.yml) and [build-pr](../.github/workflows/build-pr.yml).
 
+#### admin-deployment
+The standalone admin app uses the separate `admin-deployment` workflow. Add the
+`Deploy admin-raft` GitHub PR label to trigger it for Raft dev (`test`). GitHub
+only calls the CircleCI API; CircleCI runs `secrets-check`, `test-admin`, and then
+`deploy-admin-application`, using the existing `CF_USERNAME_DEV`,
+`CF_PASSWORD_DEV`, and `CF_ORG` variables. The admin deployment is serialized per
+target environment and does not run the full application deployment workflow.
+Admin checks also run in the full build-and-test workflows.
+See [admin deployment instructions](../tdp-admin/README.md#deploy-with-circleci)
+for prerequisites and rollback.
+
 #### deployment
 Contains workflows, jobs, and commands for deploying the application on Cloud.gov. Note: merges to `develop` automatically trigger a `develop` deploy via CircleCI branch filters, and PR deploys to dev environments are triggered by labels via [deploy-on-label](../.github/workflows/deploy-on-label.yml).
 
