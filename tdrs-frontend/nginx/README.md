@@ -60,11 +60,11 @@ The frontend then sends processing requests to the *backend* Django server, whic
 
 ### Gunicorn
 
-Gunicorn is WSGI HTTP server based on python and uses **worker [Worker Processes](https://docs.gunicorn.org/en/stable/design.html#choosing-a-worker-type)**. The number of workers is relative to server request load.
+Gunicorn is WSGI HTTP server based on python and uses **worker [Worker Processes](https://gunicorn.org/design/)**. The number of workers is relative to server request load.
 
 With having workers responding to requests in Gunicorn, it is importnat to have Nginx in front to handle requests first, otherwise DDOS attacks would consume the server (See Nginx config).
 
-Gunicorn by default uses **[Sync worker](https://docs.gunicorn.org/en/latest/design.html#sync-workers)**. This is the most basic worker with some implications. Sync does not support persistent connections, which is the case in our application.
+Gunicorn by default uses **[Sync worker](https://gunicorn.org/design/)**. This is the most basic worker with some implications. Sync does not support persistent connections, which is the case in our application.
 ```python
 # The number of worker processes for handling requests
 workers = 2
